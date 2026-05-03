@@ -11,15 +11,16 @@ function App() {
     gamePhase,
     score,
     remainingTime,
-    monitorAnomalies,
-    cashierAnomalies,
-    shelfAnomalies,
     feedbacks,
     stats,
     report,
+    customers,
+    shelfProducts,
+    cashierEvents,
     startGame,
-    handleClickAnomaly,
-    handleWrongClick,
+    handleClickCustomer,
+    handleClickProduct,
+    handleCashierButton,
   } = useGame();
 
   const formatTime = (ms: number) => {
@@ -77,27 +78,24 @@ function App() {
         <div className={styles.mainContent}>
           <div className={styles.panel}>
             <MonitorScreen
-              anomalies={monitorAnomalies}
-              onAnomalyClick={handleClickAnomaly}
-              onWrongClick={handleWrongClick}
+              customers={customers}
+              onCustomerClick={handleClickCustomer}
               disabled={gamePhase !== 'playing'}
             />
           </div>
 
           <div className={styles.panel}>
             <CashierArea
-              anomalies={cashierAnomalies}
-              onAnomalyClick={handleClickAnomaly}
-              onWrongClick={handleWrongClick}
+              events={cashierEvents}
+              onButtonClick={handleCashierButton}
               disabled={gamePhase !== 'playing'}
             />
           </div>
 
           <div className={styles.panel}>
             <ShelfStatus
-              anomalies={shelfAnomalies}
-              onAnomalyClick={handleClickAnomaly}
-              onWrongClick={handleWrongClick}
+              products={shelfProducts}
+              onProductClick={handleClickProduct}
               disabled={gamePhase !== 'playing'}
             />
           </div>

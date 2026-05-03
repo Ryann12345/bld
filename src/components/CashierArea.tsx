@@ -1,115 +1,138 @@
-import React from 'react';
-import { Anomaly } from '../types';
+import { CashierEvent } from '../types';
 import styles from './CashierArea.module.css';
 
 interface CashierAreaProps {
-  anomalies: Anomaly[];
-  onAnomalyClick: (id: string) => void;
-  onWrongClick: () => void;
+  events: CashierEvent[];
+  onButtonClick: (eventId: string, buttonIndex: number) => void;
   disabled: boolean;
 }
 
+const QUEUE_CUSTOMERS = ['👨', '👩', '🧑', '👴', '👵'];
+
+const CURRENT_ITEMS = [
+  { name: '可口可乐', price: '3.50' },
+  { name: '康师傅泡面', price: '5.50' },
+  { name: '绿箭口香糖', price: '3.00' },
+];
+
 export const CashierArea: React.FC<CashierAreaProps> = ({
-  anomalies,
-  onAnomalyClick,
-  onWrongClick,
+  events,
+  onButtonClick,
   disabled,
 }) => {
-  const getEventIcon = (type: string) => {
-    switch (type) {
-      case 'price_mismatch': return '💰❌';
-      case 'queue': return '👥👥👥';
-      case 'customer_urgent': return '😤⏰';
-      default: return '⚠️';
-    }
+  const queueLength = Math.min(events.length + 2, 5);
+  
+  const getEventUrgency = (event: CashierEvent) => {
+    return event.type === 'customer_urgent' || event.type === 'scan_failed';
   };
 
-  const getTimeRemainingPercent = (anomaly: Anomaly) => {
-    const elapsed = Date.now() - anomaly.createdAt;
-    const remaining = Math.max(0, (anomaly.timeLimit - elapsed) / anomaly.timeLimit);
-    return remaining * 100;
-  };
-
-  const handleAreaClick = (e: React.MouseEvent, anomaly: Anomaly | null) => {
+  const handleClick = (eventId: string, buttonIndex: number) => {
     if (disabled) return;
-    e.stopPropagation();
-    if (anomaly) {
-      onAnomalyClick(anomaly.id);
-    } else {
-      onWrongClick();
-    }
+    onButtonClick(eventId, buttonIndex);
   };
 
-  const queueCount = anomalies.filter(a => a.type === 'queue').length * 2 + 1;
+  const totalPrice = CURRENT_ITEMS.reduce((sum, item) => sum + parseFloat(item.price), 0).toFixed(2);
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <div className={styles.title}>💳 收银台</div>
-        <div className={styles.queueCount}>排队: {queueCount}人</div>
+        <div className={styles.title}>💳 收银台 #01</div>
+        <div className={styles.queueInfo}>
+          <span className={styles.queueIcon}>👥</span>
+          <span className={styles.queueCount}>排队: {queueLength}人</span>
+        </div>
       </div>
       
-      <div className={styles.cashierDisplay}>
-        <div 
-          className={styles.registerArea}
-          onClick={(e) => handleAreaClick(e, anomalies.length > 0 ? anomalies[0] : null)}
-        >
+      <div className={styles.mainArea}>
+        <div className={styles.registerDisplay}>
           <div className={styles.registerHeader}>
-            <div className={styles.registerTitle}>收银机 #01</div>
-            <div className={styles.registerStatus}>● 在线</div>
+            <div className={styles.registerName}>POS 收银系统</div>
+            <div className={styles.registerStatus}>
+              <span className={styles.statusDot}></span>
+              <span>交易中</span>
+            </div>
           </div>
           
-          <div className={styles.screenDisplay}>
-            <div className={styles.screenLine}>矿泉水 x1 ￥2.00</div>
-            <div className={styles.screenLine}>方便面 x1 ￥5.00</div>
-            <div className={styles.screenLine}>火腿肠 x2 ￥4.00</div>
-            <div className={styles.screenTotal}>总计: ￥11.00</div>
+          <div className={styles.screenArea}>
+            <div className={styles.screenLines}>
+              {CURRENT_ITEMS.map((item, idx) => (
+                <div key={idx} className={styles.screenLine}>
+                  <span className={styles.screenLineName}>{item.name}</span>
+                  <span className={styles.screenLinePrice}>￥{item.price}</span>
+                </div>
+              ))}
+            </div>
+            <div className={styles.screenTotal}>
+              <span>总计:</span>
+              <span>￥{totalPrice}</span>
+            </div>
           </div>
-
-          <div className={styles.customerQueue}>
-            {[0, 1, 2].map((i) => (
-              <span 
-                key={i} 
-                className={`${styles.customerIcon} ${i < queueCount ? styles.active : ''}`}
-              >
-                {['👨', '👩', '🧑'][i]}
-              </span>
+          
+          <div className={styles.queueDisplay}>
+            {QUEUE_CUSTOMERS.slice(0, queueLength).map((icon, idx) => (
+              <div key={idx} className={styles.customerInQueue}>
+                <span 
+                  className={`${styles.queueCustomerIcon} ${idx === 0 && events.length > 0 ? styles.impatient : ''}`}
+                >
+                  {icon}
+                </span>
+                <span className={styles.queueNumber}>#{idx + 1}</span>
+              </div>
             ))}
           </div>
         </div>
-
-        {anomalies.length > 0 ? (
-          anomalies.slice(0, 1).map((anomaly) => (
-            <div
-              key={anomaly.id}
-              className={styles.eventPopup}
-              onClick={(e) => handleAreaClick(e, anomaly)}
-            >
-              <div className={styles.eventIcon}>
-                {getEventIcon(anomaly.type)}
-              </div>
-              <div className={styles.eventTitle}>
-                {anomaly.title}
-              </div>
-              <div className={styles.eventDesc}>
-                {anomaly.description}
-              </div>
-              <div className={styles.clickHint}>
-                点击处理!
-              </div>
-              <div className={styles.eventTimer}>
-                <div
-                  className={styles.eventTimerProgress}
-                  style={{ width: `${getTimeRemainingPercent(anomaly)}%` }}
-                />
-              </div>
+        
+        <div className={styles.eventsContainer}>
+          {events.length === 0 ? (
+            <div className={styles.noEvents}>
+              <span className={styles.noEventsIcon}>😊</span>
+              <span>暂无紧急事件</span>
+              <span style={{ fontSize: '11px', color: '#4a6a4a' }}>收银台运行正常</span>
             </div>
-          ))
-        ) : (
-          <div className={styles.noEvents}>
-            暂无收银台事件...
-          </div>
-        )}
+          ) : (
+            events.map((event) => (
+              <div 
+                key={event.id} 
+                className={`${styles.eventCard} ${getEventUrgency(event) ? styles.urgent : ''}`}
+              >
+                <div className={styles.eventHeader}>
+                  <span className={styles.eventIcon}>
+                    {event.type === 'price_mismatch' && '💰'}
+                    {event.type === 'queue_long' && '👥'}
+                    {event.type === 'customer_urgent' && '😤'}
+                    {event.type === 'scan_failed' && '📵'}
+                  </span>
+                  <span className={styles.eventTitle}>{event.title}</span>
+                </div>
+                <div className={styles.eventDesc}>{event.description}</div>
+                <div className={styles.eventButtons}>
+                  {event.buttons.map((button, idx) => (
+                    <button
+                      key={idx}
+                      className={styles.eventButton}
+                      onClick={() => handleClick(event.id, idx)}
+                    >
+                      {button}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+      
+      <div className={styles.statsBar}>
+        <div className={styles.stat}>
+          <span className={styles.statIcon}>📋</span>
+          <span>待处理: <span className={`${styles.statValue} ${events.length > 1 ? styles.bad : ''}`}>{events.length}</span></span>
+        </div>
+        <div className={styles.stat}>
+          <span className={styles.statIcon}>⚠️</span>
+          <span>紧急: <span className={`${styles.statValue} ${events.filter(e => getEventUrgency(e)).length > 0 ? styles.bad : ''}`}>
+            {events.filter(e => getEventUrgency(e)).length}
+          </span></span>
+        </div>
       </div>
     </div>
   );

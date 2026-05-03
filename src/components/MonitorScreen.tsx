@@ -1,21 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { Anomaly } from '../types';
+import { useEffect, useState } from 'react';
+import { Customer } from '../types';
 import styles from './MonitorScreen.module.css';
 
 interface MonitorScreenProps {
-  anomalies: Anomaly[];
-  onAnomalyClick: (id: string) => void;
-  onWrongClick: () => void;
+  customers: Customer[];
+  onCustomerClick: (id: string) => void;
   disabled: boolean;
 }
 
-const CAMERA_NAMES = ['入口', '零食区', '饮料区', '收银区'];
-const CAMERA_ICONS = ['🚪', '🍫', '🥤', '💳'];
+const DECOR_PRODUCTS = ['🍫', '🥤', '🍪', '🧴', '🪥', '🧻'];
 
 export const MonitorScreen: React.FC<MonitorScreenProps> = ({
-  anomalies,
-  onAnomalyClick,
-  onWrongClick,
+  customers,
+  onCustomerClick,
   disabled,
 }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -29,95 +26,96 @@ export const MonitorScreen: React.FC<MonitorScreenProps> = ({
     return date.toLocaleTimeString('zh-CN', { hour12: false });
   };
 
-  const getAnomalyIcon = (type: string) => {
-    switch (type) {
-      case 'suspicious_customer': return '👤';
-      case 'stealing': return '🛒💨';
-      case 'suspicious_action': return '🔍';
-      default: return '⚠️';
-    }
-  };
+  const anomalyCount = customers.filter(c => c.isAnomaly).length;
+  const normalCount = customers.length - anomalyCount;
 
-  const getCameraAnomalies = (cameraIndex: number) => {
-    const startIdx = cameraIndex * Math.ceil(anomalies.length / 4);
-    if (startIdx < anomalies.length) {
-      return [anomalies[startIdx + (cameraIndex % (anomalies.length - startIdx))]];
-    }
-    return [];
-  };
-
-  const handleCameraClick = (_e: React.MouseEvent, anomaly: Anomaly | null) => {
+  const handleClick = (customerId: string) => {
     if (disabled) return;
-    if (anomaly) {
-      onAnomalyClick(anomaly.id);
-    } else {
-      onWrongClick();
-    }
-  };
-
-  const getTimeRemainingPercent = (anomaly: Anomaly) => {
-    const elapsed = Date.now() - anomaly.createdAt;
-    const remaining = Math.max(0, (anomaly.timeLimit - elapsed) / anomaly.timeLimit);
-    return remaining * 100;
+    onCustomerClick(customerId);
   };
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <div className={styles.title}>📹 监控屏</div>
+        <div className={styles.title}>📹 监控画面 - 店内全景</div>
         <div className={styles.status}>
           <span className={styles.recordingDot}></span>
-          <span>REC</span>
+          <span>REC ● LIVE</span>
         </div>
       </div>
       
-      <div className={styles.screenGrid}>
-        {CAMERA_NAMES.map((name, index) => {
-          const cameraAnomalies = getCameraAnomalies(index);
-          const anomaly = cameraAnomalies.length > 0 ? cameraAnomalies[0] : null;
-
-          return (
-            <div
-              key={name}
-              className={styles.cameraFeed}
-              onClick={(e) => handleCameraClick(e, anomaly)}
-            >
-              <div className={styles.cameraLabel}>
-                CAM-{String(index + 1).padStart(2, '0')} {name}
-              </div>
-              <div className={styles.cameraOverlay}>
-                <div className={styles.timeDisplay}>
-                  {formatTime(currentTime)}
+      <div className={styles.cameraView}>
+        <div className={styles.storeBackground}>
+          <div className={styles.storeElements}>
+            <div className={styles.shelfDecor}>
+              {[0, 1, 2].map((row) => (
+                <div key={row} className={styles.shelfRow}>
+                  {DECOR_PRODUCTS.slice(row * 2, row * 2 + 2).map((icon, i) => (
+                    <span key={i} className={styles.productIcon}>{icon}</span>
+                  ))}
                 </div>
-              </div>
-              
-              {anomaly ? (
-                <>
-                  <div className={styles.anomalyContainer}>
-                    <div className={styles.anomalyIcon}>
-                      {getAnomalyIcon(anomaly.type)}
-                    </div>
-                    <div className={styles.anomalyInfo}>
-                      {anomaly.title}
-                    </div>
-                  </div>
-                  <div className={styles.timerBar}>
-                    <div
-                      className={styles.timerProgress}
-                      style={{ width: `${getTimeRemainingPercent(anomaly)}%` }}
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className={styles.normalContent}>
-                  {CAMERA_ICONS[index]}
-                </div>
-              )}
-              
-              <div className={styles.scanlines}></div>
+              ))}
             </div>
-          );
-        })}
+            
+            <div className={styles.entrance}>
+              <span className={styles.entranceIcon}>🚪</span>
+            </div>
+            
+            <div className={styles.floor}></div>
+          </div>
+        </div>
+        
+        {customers.map((customer) => (
+          <div
+            key={customer.id}
+            className={`${styles.customer} ${customer.isAnomaly ? styles.anomalyCustomer : ''}`}
+            style={{
+              left: `${customer.x}%`,
+              top: `${customer.y}%`,
+            }}
+            onClick={() => handleClick(customer.id)}
+          >
+            <div className={styles.customerBubble}>
+              {customer.isAnomaly && (
+                <div className={styles.anomalyIndicator}></div>
+              )}
+              <span className={styles.customerName}>{customer.name}</span>
+              <span className={styles.customerIcon}>{customer.icon}</span>
+              <span className={styles.actionLabel}>{customer.action}</span>
+            </div>
+          </div>
+        ))}
+        
+        <div className={styles.timeOverlay}>
+          {formatTime(currentTime)}
+        </div>
+        
+        <div className={styles.cameraLabelOverlay}>
+          CAM-01 店内全景
+        </div>
+        
+        {anomalyCount > 0 && (
+          <div className={styles.hint}>
+            🔍 找出行为异常的顾客！
+          </div>
+        )}
+        
+        <div className={styles.scanlines}></div>
+      </div>
+      
+      <div className={styles.statsBar}>
+        <div className={styles.statItem}>
+          <span className={styles.statIcon}>👥</span>
+          <span>店内人数: <span className={styles.statValue}>{customers.length}</span></span>
+        </div>
+        <div className={styles.statItem}>
+          <span className={styles.statIcon}>⚠️</span>
+          <span>可疑人员: <span className={`${styles.statValue} ${anomalyCount > 0 ? styles.bad : ''}`}>{anomalyCount}</span></span>
+        </div>
+        <div className={styles.statItem}>
+          <span className={styles.statIcon}>✅</span>
+          <span>正常顾客: <span className={styles.statValue}>{normalCount}</span></span>
+        </div>
       </div>
     </div>
   );
