@@ -1,0 +1,145 @@
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #0d1a0d 100%);
+  padding: 20px;
+}
+
+.card {
+  background: linear-gradient(145deg, #1a1a2e, #0d0d1a);
+  border: 3px solid #3a3a5a;
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(100, 100, 255, 0.2);
+}
+
+.title {
+  color: #00d9ff;
+  font-size: 36px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+}
+
+.subtitle {
+  color: #88aaff;
+  font-size: 18px;
+  margin-bottom: 30px;
+}
+
+.icon {
+  font-size: 80px;
+  margin: 20px 0;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.rulesSection {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #3a3a5a;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.rulesTitle {
+  color: #00ff88;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.ruleItem {
+  color: #aaaacc;
+  font-size: 14px;
+  margin: 10px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ruleIcon {
+  color: #ffaa00;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.highlight {
+  color: #ffaa00;
+  font-weight: bold;
+}
+
+.danger {
+  color: #ff4444;
+  font-weight: bold;
+}
+
+.areaSection {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.areaCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid #3a3a5a;
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+}
+
+.areaIcon {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.areaName {
+  color: #88aaff;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.areaDesc {
+  color: #666;
+  font-size: 11px;
+}
+
+.startButton {
+  background: linear-gradient(145deg, #00d9ff, #0088cc);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 48px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 217, 255, 0.4);
+}
+
+.startButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 217, 255, 0.6);
+}
+
+.startButton:active {
+  transform: translateY(0);
+}
+
+.footer {
+  color: #555;
+  font-size: 12px;
+  margin-top: 20px;
+}

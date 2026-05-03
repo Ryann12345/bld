@@ -1,0 +1,264 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.container {
+  background: linear-gradient(145deg, #1a1a2e, #0d0d1a);
+  border: 3px solid #3a3a5a;
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 600px;
+  width: 100%;
+  animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.title {
+  color: #00d9ff;
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+}
+
+.subtitle {
+  color: #88aaff;
+  font-size: 14px;
+}
+
+.gradeSection {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+
+.scoreDisplay {
+  color: #ffcc00;
+  font-size: 48px;
+  font-weight: bold;
+  text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+}
+
+.scoreLabel {
+  color: #888;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.gradeDisplay {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 10px 30px;
+  border-radius: 8px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.gradeS {
+  background: linear-gradient(145deg, #ffd700, #ff9900);
+  color: #000;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+.gradeA {
+  background: linear-gradient(145deg, #00ff88, #00cc66);
+  color: #000;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+}
+
+.gradeB {
+  background: linear-gradient(145deg, #00d9ff, #0088cc);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+}
+
+.gradeC {
+  background: linear-gradient(145deg, #88aaff, #6688cc);
+  color: #fff;
+}
+
+.gradeD {
+  background: linear-gradient(145deg, #ffaa00, #ff8800);
+  color: #000;
+}
+
+.gradeF {
+  background: linear-gradient(145deg, #ff4444, #cc0000);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.statCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid #3a3a5a;
+  border-radius: 10px;
+  padding: 15px 10px;
+  text-align: center;
+}
+
+.statValue {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.statValueGood {
+  color: #00ff88;
+}
+
+.statValueBad {
+  color: #ff4444;
+}
+
+.statValueNeutral {
+  color: #ffcc00;
+}
+
+.statLabel {
+  color: #888;
+  font-size: 11px;
+}
+
+.detailsSection {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.detailsTitle {
+  color: #88aaff;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.areaDetails {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.areaDetail {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid #2a2a4a;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.areaHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.areaIcon {
+  font-size: 18px;
+}
+
+.areaName {
+  color: #aaaacc;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.areaStats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.areaStat {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.areaStatLabel {
+  color: #666;
+}
+
+.areaStatValue {
+  color: #888;
+}
+
+.areaStatValue.good {
+  color: #00ff88;
+}
+
+.areaStatValue.bad {
+  color: #ff4444;
+}
+
+.buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.button {
+  padding: 12px 30px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.primaryButton {
+  background: linear-gradient(145deg, #00d9ff, #0088cc);
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 217, 255, 0.4);
+}
+
+.primaryButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 217, 255, 0.6);
+}
+
+.secondaryButton {
+  background: transparent;
+  color: #88aaff;
+  border: 2px solid #3a3a5a;
+}
+
+.secondaryButton:hover {
+  border-color: #88aaff;
+  background: rgba(136, 170, 255, 0.1);
+}
